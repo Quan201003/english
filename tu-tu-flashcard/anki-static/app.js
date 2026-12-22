@@ -256,31 +256,31 @@ function renderFilters() {
   }
   const books = ['all', 1, 2, 3, 4, 5, 6];
   $('#filters').innerHTML = books.map((book) =>
-    `<button class="${state.book === String(book) ? 'active' : ''}" data-book="${book}">${book === 'all' ? 'Táº¥t cáº£' : `SÃ¡ch ${book}`}</button>`).join('');
+    `<button class="${state.book === String(book) ? 'active' : ''}" data-book="${book}">${book === 'all' ? 'Tất cả' : `Sách ${book}`}</button>`).join('');
 }
 
 function renderHome() {
   const plus = state.collection === 'plus';
   const examples = state.collection === 'examples';
   const topik = isTopik();
-  $('#eyebrow').textContent = topik ? 'TOPIK · FLASHCARD' : (examples ? 'ANKI Â· EXAMPLES' : (plus ? 'ANKI PLUS Â· TOEIC' : 'ANKI Â· FLASHCARD'));
-  $('#title').textContent = topik ? 'Học theo từng đề TOPIK.' : (examples ? 'Há»c theo tá»«ng bÃ i sÃ¡ch.' : (plus ? 'Há»c nghÄ©a sÃ¡t ngá»¯ cáº£nh.' : 'Há»c theo tá»«ng unit.'));
+  $('#eyebrow').textContent = topik ? 'TOPIK · FLASHCARD' : (examples ? 'ANKI · VÍ DỤ' : (plus ? 'ANKI PLUS · TOEIC' : 'ANKI · FLASHCARD'));
+  $('#title').textContent = topik ? 'Học theo từng đề TOPIK.' : (examples ? 'Học theo từng bài sách.' : (plus ? 'Học nghĩa sát ngữ cảnh.' : 'Học theo từng unit.'));
   $('#description').textContent = topik
     ? 'Ôn từ vựng tiếng Hàn theo từng đề đọc và nghe trong tài liệu TOPIK.'
-    : (plus ? 'Giá»¯ nguyÃªn bá»™ tháº» Anki, Æ°u tiÃªn nghÄ©a tiáº¿ng Viá»‡t phÃ¹ há»£p vá»›i ngá»¯ cáº£nh TOEIC.'
-      : (examples ? 'Ã”n tá»« vá»±ng Anh â€“ Viá»‡t theo Ä‘Ãºng tá»«ng bÃ i cá»§a 6 bá»™ sÃ¡ch Anki.' : 'Ã”n 6 bá»™ sÃ¡ch Anki theo Ä‘Ãºng thá»© tá»± vÃ  nghe phÃ¡t Ã¢m ngay trÃªn trÃ¬nh duyá»‡t.'));
+    : (plus ? 'Giữ nguyên bộ thẻ Anki, ưu tiên nghĩa tiếng Việt phù hợp với ngữ cảnh TOEIC.'
+      : (examples ? 'Ôn từ vựng Anh – Việt theo đúng từng bài của 6 bộ sách Anki.' : 'Ôn 6 bộ sách Anki theo đúng thứ tự và nghe phát âm ngay trên trình duyệt.'));
   const units = filteredUnits();
-  $('#unitTitle').textContent = topik ? 'TOPIK · Danh sách unit' : (examples ? 'Anki Â· Danh sÃ¡ch bÃ i' : (plus ? 'Anki Plus Â· Danh sÃ¡ch unit' : 'Anki Â· Danh sÃ¡ch unit'));
+  $('#unitTitle').textContent = topik ? 'TOPIK · Danh sách unit' : (examples ? 'Anki · Danh sách bài' : (plus ? 'Anki Plus · Danh sách unit' : 'Anki · Danh sách unit'));
   $('#unitCount').textContent = `${units.length} unit · ${stars.size} từ đã đánh dấu`;
   $('#unitGrid').innerHTML = units.map((item) => {
     const book = Math.floor((item.number - 13) / 30) + 1;
     const unit = (item.number - 13) % 30 + 1;
     const isCurrentLesson = item.id === lastLessonId;
     const cards = item.words.length;
-    const lessonLabel = topik ? `TOPIK · UNIT ${item.number}` : (examples ? `SÃCH ${book} Â· BÃ€I ${unit}` : `SÃCH ${book} Â· UNIT ${unit}`);
-    const detail = topik ? (item.kind === 'reading' ? 'đọc' : 'nghe') : (plus ? 'nghÄ©a TOEIC' : 'flashcard');
-    return `<article class="unit ${isCurrentLesson ? 'current-unit-card' : ''}"><div class="unit-meta"><span class="unit-label">${lessonLabel}</span>${isCurrentLesson ? '<span class="current-unit">ÄANG Há»ŒC</span>' : ''}</div><h3>${escapeHtml(item.title)}</h3><p>${cards} từ · ${detail}</p><button data-unit="${escapeHtml(item.id)}">${isCurrentLesson ? 'Tiáº¿p tá»¥c há»c â†’' : 'Báº¯t Ä‘áº§u há»c â†’'}</button></article>`;
-  }).join('') || '<p>KhÃ´ng tÃ¬m tháº¥y unit phÃ¹ há»£p.</p>';
+    const lessonLabel = topik ? `TOPIK · UNIT ${item.number}` : (examples ? `SÁCH ${book} · BÀI ${unit}` : `SÁCH ${book} · UNIT ${unit}`);
+    const detail = topik ? (item.kind === 'reading' ? 'đọc' : 'nghe') : (plus ? 'nghĩa TOEIC' : 'flashcard');
+    return `<article class="unit ${isCurrentLesson ? 'current-unit-card' : ''}"><div class="unit-meta"><span class="unit-label">${lessonLabel}</span>${isCurrentLesson ? '<span class="current-unit">ĐANG HỌC</span>' : ''}</div><h3>${escapeHtml(item.title)}</h3><p>${cards} từ · ${detail}</p><button data-unit="${escapeHtml(item.id)}">${isCurrentLesson ? 'Tiếp tục học →' : 'Bắt đầu học →'}</button></article>`;
+  }).join('') || '<p>Không tìm thấy unit phù hợp.</p>';
 }
 
 function openUnit(id) {
@@ -350,7 +350,7 @@ function renderCard() {
   $('#studyView').classList.toggle('practice-mode', state.mode === 'practice');
   const words = activeWords(); const word = currentWord();
   if (!word) {
-    $('#front').innerHTML = '<h2>ChÆ°a cÃ³ tá»« Ä‘Æ°á»£c Ä‘Ã¡nh dáº¥u</h2><p class="hint">Táº¯t bá»™ lá»c Ä‘á»ƒ xem toÃ n bá»™ unit.</p>';
+    $('#front').innerHTML = '<h2>Chưa có từ được đánh dấu</h2><p class="hint">Tắt bộ lọc để xem toàn bộ unit.</p>';
     $('#backFace').innerHTML = ''; $('#counter').textContent = '0 / 0'; $('#progress').style.width = '0%'; return;
   }
   if (state.collection === 'examples') { renderExampleCard(word); renderPractice(word); return; }
@@ -358,8 +358,8 @@ function renderCard() {
   const prompt = state.direction === 'en-vi' ? displayWord(word) : word.vietnamese;
   const answer = state.direction === 'en-vi' ? word.vietnamese : displayWord(word);
   $('#card').classList.toggle('flipped', state.flipped);
-  $('#front').innerHTML = `<button class="star ${stars.has(word.id) ? 'saved' : ''}" data-star="${escapeHtml(word.id)}" type="button" aria-label="ÄÃ¡nh dáº¥u tá»«">â˜…</button><p class="card-label">${englishSide ? 'TIáº¾NG ANH' : 'TIáº¾NG VIá»†T'}</p><h2>${escapeHtml(prompt)}</h2>${englishSide ? `<p class="ipa">${escapeHtml(word.ipa || 'ChÆ°a cÃ³ phiÃªn Ã¢m')}</p><p class="approx">${escapeHtml(word.nearReading || '')}</p>${renderAudioButton(word)}` : ''}<p class="hint">Nháº¥n tháº» Ä‘á»ƒ xem nghÄ©a</p>`;
-  $('#backFace').innerHTML = `<p class="card-label">${englishSide ? 'TIáº¾NG VIá»†T' : 'TIáº¾NG ANH'}</p><h2>${escapeHtml(answer)}</h2>${!englishSide ? renderAudioButton(word) : ''}${word.example ? `<p class="example">${escapeHtml(word.example)}</p>` : ''}<p class="hint">Nháº¥n tháº» Ä‘á»ƒ quay láº¡i</p>`;
+  $('#front').innerHTML = `<button class="star ${stars.has(word.id) ? 'saved' : ''}" data-star="${escapeHtml(word.id)}" type="button" aria-label="Đánh dấu từ">★</button><p class="card-label">${englishSide ? 'TIẾNG ANH' : 'TIẾNG VIỆT'}</p><h2>${escapeHtml(prompt)}</h2>${englishSide ? `<p class="ipa">${escapeHtml(word.ipa || 'Chưa có phiên âm')}</p><p class="approx">${escapeHtml(word.nearReading || '')}</p>${renderAudioButton(word)}` : ''}<p class="hint">Nhấn thẻ để xem nghĩa</p>`;
+  $('#backFace').innerHTML = `<p class="card-label">${englishSide ? 'TIẾNG VIỆT' : 'TIẾNG ANH'}</p><h2>${escapeHtml(answer)}</h2>${!englishSide ? renderAudioButton(word) : ''}${word.example ? `<p class="example">${escapeHtml(word.example)}</p>` : ''}<p class="hint">Nhấn thẻ để quay lại</p>`;
   $('#counter').textContent = `${state.index + 1} / ${words.length}`; $('#progress').style.width = `${(state.index + 1) / words.length * 100}%`;
   renderPractice(word);
 }
