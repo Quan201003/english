@@ -482,6 +482,16 @@ select:focus-visible,
   font-size: 13px;
 }
 
+.pronunciation {
+  color: #087568;
+  font-weight: 650;
+}
+
+.pronunciation span {
+  color: var(--muted);
+  font-weight: 750;
+}
+
 .example {
   max-width: 560px;
   margin: 6px 0 0;

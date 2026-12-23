@@ -14,6 +14,24 @@ def has_hangul(value):
     return any("가" <= char <= "힣" for char in value)
 
 
+INITIALS = ["g", "kk", "n", "d", "tt", "r", "m", "b", "pp", "s", "ss", "", "j", "jj", "ch", "k", "t", "p", "h"]
+MEDIALS = ["a", "ae", "ya", "yae", "eo", "e", "yeo", "ye", "o", "wa", "wae", "oe", "yo", "u", "wo", "we", "wi", "yu", "eu", "ui", "i"]
+FINALS = ["", "k", "k", "k", "n", "n", "n", "t", "l", "k", "m", "l", "l", "l", "p", "l", "m", "p", "p", "t", "t", "ng", "t", "t", "k", "t", "p", "t"]
+
+
+def romanize_syllable(char):
+    code = ord(char) - 0xAC00
+    initial = code // 588
+    medial = (code % 588) // 28
+    final = code % 28
+    return INITIALS[initial] + MEDIALS[medial] + FINALS[final]
+
+
+def romanize_korean(value):
+    chunks = re.findall(r"[가-힣]+", value)
+    return " ".join("".join(romanize_syllable(char) for char in chunk) for chunk in chunks)
+
+
 def clean(value):
     if isinstance(value, list):
         value = " ".join(value)
@@ -155,7 +173,7 @@ def build_data():
                     "position": len(words),
                     "english": head,
                     "ipa": "",
-                    "nearReading": "",
+                    "nearReading": romanize_korean(head),
                     "vietnamese": translation,
                     "partOfSpeech": "",
                     "example": "",

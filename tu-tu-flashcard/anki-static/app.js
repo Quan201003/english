@@ -327,6 +327,31 @@ function prepareWords(units) {
   })));
 }
 
+function koreanSpeechText(value) {
+  return String(value || '').match(/[가-힣]+/g)?.join(' ') || String(value || '');
+}
+
+function speakKorean(word) {
+  const text = koreanSpeechText(word?.english);
+  if (!text) return;
+  if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+    showMessage('Trình duyệt này không hỗ trợ phát âm tự động.');
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'ko-KR';
+  utterance.rate = 0.82;
+  utterance.pitch = 1;
+  const koreanVoice = window.speechSynthesis.getVoices().find((voice) => voice.lang.toLowerCase().startsWith('ko'));
+  if (koreanVoice) utterance.voice = koreanVoice;
+  window.speechSynthesis.speak(utterance);
+}
+
+function renderKoreanSpeechButton(word) {
+  return `<button class="speak" data-korean-audio="${escapeHtml(word.id)}" type="button" aria-label="Nghe phát âm tiếng Hàn">🔊 Nghe phát âm</button>`;
+}
+
 function renderTopikCard() {
   const words = activeWords(); const word = currentWord();
   $('#direction').textContent = state.direction === 'en-vi' ? 'Hàn → Việt' : 'Việt → Hàn';
@@ -337,9 +362,13 @@ function renderTopikCard() {
   const koreanSide = state.direction === 'en-vi';
   const prompt = koreanSide ? displayWord(word) : word.vietnamese;
   const answer = koreanSide ? word.vietnamese : displayWord(word);
+  const pronunciation = word.nearReading
+    ? `<p class="approx pronunciation"><span>Cách đọc:</span> ${escapeHtml(word.nearReading)}</p>`
+    : '';
+  const speechButton = renderKoreanSpeechButton(word);
   $('#card').classList.toggle('flipped', state.flipped);
-  $('#front').innerHTML = `<button class="star ${stars.has(word.id) ? 'saved' : ''}" data-star="${escapeHtml(word.id)}" type="button" aria-label="Đánh dấu từ">★</button><p class="card-label">${koreanSide ? 'TIẾNG HÀN' : 'TIẾNG VIỆT'}</p><h2>${escapeHtml(prompt || 'Chưa có nghĩa')}</h2><p class="hint">Nhấn thẻ để xem nghĩa</p>`;
-  $('#backFace').innerHTML = `<p class="card-label">${koreanSide ? 'TIẾNG VIỆT' : 'TIẾNG HÀN'}</p><h2>${escapeHtml(answer || 'Chưa có nghĩa')}</h2><p class="hint">Nhấn thẻ để quay lại</p>`;
+  $('#front').innerHTML = `<button class="star ${stars.has(word.id) ? 'saved' : ''}" data-star="${escapeHtml(word.id)}" type="button" aria-label="Đánh dấu từ">★</button><p class="card-label">${koreanSide ? 'TIẾNG HÀN' : 'TIẾNG VIỆT'}</p><h2>${escapeHtml(prompt || 'Chưa có nghĩa')}</h2>${koreanSide ? pronunciation + speechButton : ''}<p class="hint">Nhấn thẻ để xem nghĩa</p>`;
+  $('#backFace').innerHTML = `<p class="card-label">${koreanSide ? 'TIẾNG VIỆT' : 'TIẾNG HÀN'}</p><h2>${escapeHtml(answer || 'Chưa có nghĩa')}</h2>${!koreanSide ? pronunciation + speechButton : ''}<p class="hint">Nhấn thẻ để quay lại</p>`;
   $('#counter').textContent = `${state.index + 1} / ${words.length}`;
   $('#progress').style.width = `${(state.index + 1) / words.length * 100}%`;
   renderPractice(word);
@@ -373,10 +402,11 @@ document.addEventListener('click', (event) => {
   if (event.target.closest('#back')) { $('#studyView').classList.add('hidden'); $('#homeView').classList.remove('hidden'); return; }
   if (event.target.closest('#prevLesson')) { navigateLesson(-1); return; }
   if (event.target.closest('#nextLesson')) { navigateLesson(1); return; }
-  if (event.target.closest('#card') && !event.target.closest('[data-star],[data-audio]')) {
+  target = event.target.closest('[data-korean-audio]'); if (target) { speakKorean(state.words.find((word) => word.id === target.dataset.koreanAudio)); return; }
+  if (event.target.closest('#card') && !event.target.closest('[data-star],[data-audio],[data-korean-audio]')) {
     state.flipped = !state.flipped;
     $('#card').classList.toggle('flipped', state.flipped);
-    if (!isTopik()) playAudio(currentWord());
+    if (isTopik()) speakKorean(currentWord()); else playAudio(currentWord());
     return;
   }
   target = event.target.closest('[data-star]'); if (target) { toggleStar(target.dataset.star); return; }
@@ -399,7 +429,7 @@ document.addEventListener('submit', (event) => {
 
 $('#search').addEventListener('input', (event) => { state.query = event.target.value; renderHome(); });
 $('#practiceType').addEventListener('change', (event) => { state.practiceType = event.target.value; if (state.mode === 'practice') renderCard(); });
-document.addEventListener('keydown', (event) => { if ($('#studyView').classList.contains('hidden') || event.target.matches('input')) return; if (event.key === 'ArrowLeft') move(-1); if (event.key === 'ArrowRight') move(1); if (event.key === 'ArrowDown') { event.preventDefault(); state.flipped = !state.flipped; $('#card').classList.toggle('flipped', state.flipped); if (!isTopik()) playAudio(currentWord()); } if (event.key === 'ArrowUp') { const word = currentWord(); if (word) toggleStar(word.id); } });
+document.addEventListener('keydown', (event) => { if ($('#studyView').classList.contains('hidden') || event.target.matches('input')) return; if (event.key === 'ArrowLeft') move(-1); if (event.key === 'ArrowRight') move(1); if (event.key === 'ArrowDown') { event.preventDefault(); state.flipped = !state.flipped; $('#card').classList.toggle('flipped', state.flipped); if (isTopik()) speakKorean(currentWord()); else playAudio(currentWord()); } if (event.key === 'ArrowUp') { const word = currentWord(); if (word) toggleStar(word.id); } });
 function showMessage(text) { const message = $('#message'); message.textContent = text; message.classList.remove('hidden'); setTimeout(() => message.classList.add('hidden'), 2200); }
 Promise.resolve(window.VOCABULARY_DATA).then((data) => {
   state.data = data;
